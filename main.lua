@@ -1047,7 +1047,7 @@ function love.keypressed(key)
     end
 
     --Pause / resume 
-    if key == "escape" or key == "tab" then
+    if key == "e" or key == "tab" then
         if love.update == love.gameplay then
             love.update = love.paused
         elseif love.update == love.paused then
@@ -1085,9 +1085,9 @@ function love.keypressed(key)
             end
             love.update = love.gameplay
         end
-    elseif key == "up" or key == "q" then
+    elseif key == "up" or key == "w" then
         narrator:prevOption()
-    elseif key == "down" or key == "e" then
+    elseif key == "down" or key == "s" then
         narrator:nextOption()
     end
 end
@@ -1750,8 +1750,8 @@ local function drawTutorial()
     entry("Move", "WASD.")
     entry("Aim and attack", "Aim with the mouse. You attack automatically toward your cursor.")
     entry("Dash", "Space dashes toward your cursor, stopping there if it is close. It has a short cooldown.")
-    entry("Pause", "Escape or Tab pauses the game and shows your stats and major upgrades.")
-    entry("Dialogue", "Space or Enter continues. Up and Down or Q and E to change selection.")
+    entry("Pause", "E or Tab pauses the game and shows your stats and major upgrades.")
+    entry("Dialogue", "Space or Enter continues. Up and Down or W and S to change selection.")
 
     y = y + 8
     heading("UPGRADES")
