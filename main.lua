@@ -798,8 +798,10 @@ local majorEffects = {
         player.cloakActive = true
         player.cloakAuraTimer = 0
         player.cloakExpiring = false
+        player.spriteKey = "celestial_cloak"
     end,
     arcane_orbit = function()
+        player.spriteKey = "arcane_orbit"
         player.hasOrbit = true
         player.orbitAngle = 0
         player.orbitHits = {}
@@ -813,6 +815,7 @@ local majorEffects = {
     end,
     orbital_strike = function()
         player.orbitalTimer = ORBITAL_INTERVAL
+        player.spriteKey = "orbital_strike"
     end,
     extra_arms = function()
         addDamageMult(-0.25)
@@ -1047,7 +1050,7 @@ function love.keypressed(key)
     end
 
     --Pause / resume 
-    if key == "escape" or key == "tab" then
+    if key == "escape" or key == "e" or key == "tab" then
         if love.update == love.gameplay then
             love.update = love.paused
         elseif love.update == love.paused then
@@ -1085,9 +1088,9 @@ function love.keypressed(key)
             end
             love.update = love.gameplay
         end
-    elseif key == "up" or key == "q" then
+    elseif key == "up" or key == "w" then
         narrator:prevOption()
-    elseif key == "down" or key == "e" then
+    elseif key == "down" or key == "s" then
         narrator:nextOption()
     end
 end
@@ -1126,7 +1129,24 @@ function love.load()
         starter    = newSprite("sprites/starter_wizard.png"),
         Wizard     = newSprite("sprites/wizard.png"),
         Cybernetic = newSprite("sprites/cyber_wizard.png"),
+        -- Some major upgrades change the player's look (keys match the upgrade ids)
+        arcane_orbit    = newSprite("sprites/ballswizard.png"),
+        celestial_cloak = newSprite("sprites/cloakwizard.png"),
+        orbital_strike  = newSprite("sprites/gunwizardorbitalstrike(1).png"),
     }    
+
+    -- Orbital Strike beam: 2x2 sheet, played once per strike (top row, then bottom row)
+    orbitalImage = love.graphics.newImage("sprites/orbitalstrike2.png")
+    do
+        local iw, ih = orbitalImage:getDimensions()
+        orbitalW, orbitalH = iw / 2, ih / 2
+        orbitalQuads = {
+            love.graphics.newQuad(0,        0,        orbitalW, orbitalH, iw, ih),
+            love.graphics.newQuad(orbitalW, 0,        orbitalW, orbitalH, iw, ih),
+            love.graphics.newQuad(0,        orbitalH, orbitalW, orbitalH, iw, ih),
+            love.graphics.newQuad(orbitalW, orbitalH, orbitalW, orbitalH, iw, ih),
+        }
+    end
 
     cyborgImage, cyborgAnimation = loadSheet("sprites/cyborg.png", 0.2)
 
@@ -1750,8 +1770,8 @@ local function drawTutorial()
     entry("Move", "WASD.")
     entry("Aim and attack", "Aim with the mouse. You attack automatically toward your cursor.")
     entry("Dash", "Space dashes toward your cursor, stopping there if it is close. It has a short cooldown.")
-    entry("Pause", "Escape or Tab pauses the game and shows your stats and major upgrades.")
-    entry("Dialogue", "Space or Enter continues. Up and Down or Q and E to change selection.")
+    entry("Pause", "Escape, E or Tab pauses the game and shows your stats and major upgrades.")
+    entry("Dialogue", "Space or Enter continues. Up and Down or W and S to change selection.")
 
     y = y + 8
     heading("UPGRADES")
@@ -1935,18 +1955,20 @@ function love.draw()
         end
     end
 
-    -- Orbital Strike: falling sprite, then the blast flash
+    -- Orbital Strike: beam animation at the target, then the blast flash
     for _, s in ipairs(strikes) do
         if s.landed then
             local a = s.blastTimer / ORBITAL_BLAST_TIME
             love.graphics.setColor(1, 0.7, 0.2, 0.6 * a)
             love.graphics.circle("fill", s.x, s.y, ORBITAL_RADIUS)
         else
+            -- Step through the 4 frames over the fall time; the last one lands on impact
             local p = s.timer / ORBITAL_FALL_TIME
-            local startY = -bigHurtyW * ORBITAL_SPRITE_SCALE   -- once rotated, its width is the vertical length
-            local y = startY + (s.y - startY) * p * p
+            local frame = math.min(#orbitalQuads, math.floor(p * #orbitalQuads) + 1)
             love.graphics.setColor(1, 1, 1, 1)
-            bigHurtyAnimation:draw(bigHurtyImage, s.x, y, math.pi / 2, ORBITAL_SPRITE_SCALE, ORBITAL_SPRITE_SCALE, bigHurtyW / 2, bigHurtyH / 2)
+            -- bottom-center of the frame sits on the target
+            love.graphics.draw(orbitalImage, orbitalQuads[frame], s.x, s.y, 0,
+                ORBITAL_SPRITE_SCALE, ORBITAL_SPRITE_SCALE, orbitalW / 2, orbitalH)
         end
     end
     love.graphics.setColor(1, 1, 1, 1)
